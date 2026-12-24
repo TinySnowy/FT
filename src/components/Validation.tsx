@@ -23,7 +23,7 @@ export default function Validation({ data }: { data: Dataset }) {
           <b className="text-gold">What it shows, honestly:</b> research did <i>not</i> reliably lead the mainstream. For company-driven technologies such as
           high-bandwidth flash, the corporate announcement reached major outlets first and research papers piled up afterwards. So arXiv momentum works best as an
           <b> acceleration and confirmation signal</b>, not the earliest one. That is why the radar leans on specialist trade press and developer activity for early
-          detection, penalises crowded themes, and puts company and standards announcements (deep-research enrichment) first on the roadmap.
+          detection and penalises crowded themes. Big-company announcements are effectively mainstream (major outlets report them within hours), so the roadmap targets sources mainstream media rarely covers: smaller suppliers, local-language filings (Korea, Taiwan, China, India) and standards bodies.
         </div>
         <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
           Caveats: five hand-picked topics illustrate rather than prove anything; a lead is left-censored when coverage already exists in the first month of the

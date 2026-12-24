@@ -6,7 +6,9 @@ import { Card as UICard, CardContent, CardDescription, CardHeader, CardTitle } f
 import { EvidenceMix, MiniTimeline } from "./charts";
 import EvidenceTable from "./EvidenceTable";
 import { SECTORS } from "@/config/sectors";
-import { SectorTag, StatusBadge } from "./bits";
+import { SectorTag, StatusBadge, TypeBadge } from "./bits";
+import { fmtDate } from "@/lib/format";
+import type { Signal } from "@/lib/types";
 
 const CompanyExposureChart = dynamic(() => import("./charts").then((m) => m.CompanyExposureChart), { ssr: false });
 
@@ -24,7 +26,7 @@ function Card({ title, sub, children, className = "" }: { title: string; sub?: s
 
 const EARLY = new Set(["Accelerating", "New", "Emerging", "Broadening"]);
 
-export default function Overview({ data, themes, onTheme, onSector }: { data: Dataset; themes: Theme[]; onTheme: (id: string) => void; onSector: (id: string) => void }) {
+export default function Overview({ data, themes, signals, onTheme }: { data: Dataset; themes: Theme[]; signals: Signal[]; onTheme: (id: string) => void; onSector?: (id: string) => void }) {
   const fetched = data.sourceStats.reduce((a, s) => a + s.fetched, 0);
   const top = themes.filter((t) => EARLY.has(t.status) && t.scores.crowdingMultiplier >= 0.6).slice(0, 6);
   // Never show an empty card: top up with the best remaining (non-crowded) themes, clearly marked.
@@ -34,6 +36,11 @@ export default function Overview({ data, themes, onTheme, onSector }: { data: Da
   const companies = new Set(themes.flatMap((t) => t.companies.map((c) => c.ticker))).size;
   const sigType = new Map(data.signals.map((s) => [s.id, s.sourceType]));
   const mix = (t: Theme) => t.signalIds.reduce<Record<string, number>>((a, id) => { const k = sigType.get(id) ?? "other"; a[k] = (a[k] ?? 0) + 1; return a; }, {});
+  // High-rated signals that no theme picked up: uncorroborated so far, but worth a look.
+  const standalone = signals
+    .filter((s) => !s.themeId && s.novelty >= 4 && s.relevance >= 4)
+    .sort((a, b) => b.novelty * b.relevance - a.novelty * a.relevance || b.date.localeCompare(a.date))
+    .slice(0, 8);
   const country = new Map(SECTORS.flatMap((s) => s.companies.map((c) => [c.ticker.toUpperCase(), c.country])));
   const countryOf = (ticker: string) => country.get(ticker.toUpperCase()) ?? "non-coverage";
 
@@ -93,6 +100,23 @@ export default function Overview({ data, themes, onTheme, onSector }: { data: Da
           ))}
           {!cards.length && <p className="text-muted-foreground">No uncrowded themes for this filter; see the Themes tab for crowded ones.</p>}
         </div>
+      </Card>
+
+      <Card title="Notable standalone signals" sub="rated 4–5 for novelty and relevance but not yet part of any theme · uncorroborated: watch">
+        {standalone.length ? (
+          <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+            {standalone.map((s) => (
+              <li key={s.id} className="border-l-2 border-border pl-3">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                  <TypeBadge type={s.sourceType} />{s.sectors.map((x) => <SectorTag key={x} id={x} />)}<span>{s.source} · {fmtDate(s.date)}</span>
+                  <span className="num">· novelty {s.novelty}, relevance {s.relevance}</span>
+                </div>
+                <a href={s.url} target="_blank" className="mt-1 block text-[13px] font-medium leading-snug hover:text-gold">{s.headline} ↗</a>
+                <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">{s.whatIsNew}</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-[12px] text-muted-foreground">No highly rated standalone signals for this filter; all strong signals are already inside themes.</p>}
       </Card>
 
       <div className="grid gap-5">

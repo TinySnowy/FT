@@ -66,7 +66,7 @@ export default function Method({ data }: { data: Dataset }) {
       <table className="w-full text-[12px]">
         <tbody>
           {([
-            ["research", "arXiv preprints (chip architecture, emerging tech, distributed systems, robotics, materials, applied physics, energy systems, quantitative biology)", "Technical results typically appear 6–24 months before commercial news. Also the basis of the momentum measure."],
+            ["research", "arXiv preprints (chip architecture, emerging tech, distributed systems, robotics, materials, applied physics, energy systems, quantitative biology)", "Technical results often precede commercial adoption, but our backtest shows big-company announcements can reach mainstream news before papers pile up, so research momentum is used as an acceleration and confirmation signal rather than the earliest one (see Validation)."],
             ["developer", "GitHub repositories created in the window with fast star growth; Hugging Face trending models", "Developer adoption is early and hard to fake at scale (but hype-prone)."],
             ["trade", "Specialist trade press and company technical blogs, including Asian and EM outlets: TheElec (Korea), DIGITIMES (Taiwan), CnEVPost, TechNode and Pandaily (China), Inc42 and MediaNama (India), LatamList, Rest of World, plus Semiconductor Engineering, EE Times, Energy-Storage.news, BioPharma Dive and others", "Insiders report supply-chain, pricing and product changes before general media."],
             ["clinical", "New ClinicalTrials.gov registrations for high-interest modalities", "Trial registrations reveal pipeline strategy years before approvals."],
@@ -130,7 +130,7 @@ export default function Method({ data }: { data: Dataset }) {
       </p>
       <p className="mt-2 text-muted-foreground">
         According to the companies&apos; public announcements, SK hynix and Sandisk began standardising HBF in August 2025, before the first arXiv papers appeared.
-        That shaped three design choices: company and standards announcements matter as a source (roadmap: deep-research enrichment), &ldquo;new&rdquo; and
+        Large-company announcements like this reach major outlets within hours, so they are not an early signal in themselves; the edge lies in sources mainstream media rarely covers: smaller suppliers, local-language filings and standards bodies (roadmap). It also showed that &ldquo;new&rdquo; and
         &ldquo;accelerating&rdquo; are different alerts, and the tool records the first major-outlet mention, not just the recent count. Draft implication: positive for
         SK hynix and Sandisk, with Samsung and Micron exposed as competing memory suppliers; falsified if no accelerator vendor commits to shipping it.
       </p>
@@ -173,7 +173,7 @@ export default function Method({ data }: { data: Dataset }) {
       <H>How it improves over time</H>
       <ol className="list-decimal space-y-1 pl-5">
         <li><b>Store history with stable themes:</b> the daily run writes to a database (e.g. Supabase/Postgres) and each run sees the previous themes, reusing their identity when it is the same development. That enables persistence, first-seen dates, week-on-week momentum and &ldquo;new this week&rdquo; alerts.</li>
-        <li><b>Deep-research enrichment:</b> for the top themes, a web research agent (e.g. Perplexity) looks for company and standards announcements, the earliest mainstream mention and counter-evidence, shown separately from the code-measured numbers.</li>
+        <li><b>Deep-research enrichment:</b> for the top themes, a web research agent (e.g. Perplexity) looks for announcements from smaller suppliers, local-language filings and standards bodies (e.g. JEDEC, Open Compute Project), the earliest mainstream mention and counter-evidence, shown separately from the code-measured numbers.</li>
         <li><b>Better measurement sources:</b> GDELT (multilingual, licensed) for crowding instead of Google News; OpenAlex or Lens for research and patents beyond arXiv, including author affiliations as direct company links.</li>
         <li><b>Analyst feedback loop:</b> PMs mark themes useful / noise / already known; verdicts re-weight sources and thresholds and are reported as a hit rate.</li>
         <li><b>Backtest:</b> replay about 20 themes that later went mainstream and 20 that faded, using only data dated before each cut-off; report lead time over first mainstream mention, top-20 precision and false-positive rate.</li>

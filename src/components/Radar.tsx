@@ -64,7 +64,7 @@ export default function Radar({ data }: { data: Dataset }) {
       </nav>
 
       <main className="min-h-0 flex-1 overflow-auto">
-        {tab === "Overview" && <Overview data={data} themes={themes} onTheme={openTheme} onSector={setSector} />}
+        {tab === "Overview" && <Overview data={data} themes={themes} signals={signals} onTheme={openTheme} onSector={setSector} />}
         {tab === "Themes" && (
           <div className="grid h-full gap-4 p-4 lg:grid-cols-[400px_minmax(0,1fr)]">
             <Panel title={`Themes ranked (${themes.length})`} className="min-h-[320px] rounded-lg">
