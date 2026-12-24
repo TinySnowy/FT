@@ -6,9 +6,6 @@ const H = ({ children }: { children: React.ReactNode }) => <h3 className="mt-7 m
 
 export default function Method({ data }: { data: Dataset }) {
   const failing = data.sourceStats.filter((s) => s.error);
-  const fetchedAll = data.sourceStats.reduce((a, s) => a + s.fetched, 0);
-  const keptPct = fetchedAll ? Math.round((data.signals.length / fetchedAll) * 100) : 0;
-  const sameModel = data.model.classify === data.model.synthesise;
   return (
     <div className="mx-auto max-w-4xl p-6 text-[13px] leading-relaxed">
       <h2 className="text-lg font-semibold">How it works, limitations and roadmap</h2>
@@ -142,43 +139,50 @@ export default function Method({ data }: { data: Dataset }) {
         scoring, filters and the company view pick it up. Theming runs per sector, so cost grows linearly. Current: {SECTORS.map((s) => s.name).join(", ")}.
       </p>
 
-      <H>Limitations and risks</H>
-      <ul className="list-disc space-y-1 pl-5">
-        <li><b>Low precision is expected.</b> Even good statistical early-warning systems are wrong most of the time (a 2026 study on AI research topics: 27% precision, 63% recall). This is a triage list for analysts, not a buy list.</li>
-        <li><b>LLM drafting errors.</b> Groupings, implications and company links can be wrong. Mitigations: cited evidence, invented IDs dropped, direct vs inferred labels, falsifiers, and analyst review.</li>
-        <li><b>Momentum depends on key phrases.</b> A theme with unusual wording, or one invisible to arXiv (e.g. glass-core substrates, consumer trends), shows momentum as n/a; its weight moves to the other components, so it is ranked on corroboration, materiality and novelty instead.</li>
-        <li><b>Health momentum is under-measured.</b> Biomedical research is published mostly in journals rather than on arXiv, so many health themes show momentum as n/a and land in Watch even when real. Adding a journal source (OpenAlex or Europe PMC) is the fix on the roadmap.</li>
-        <li><b>Research collection is recent-heavy.</b> Signals come from the newest ~200 arXiv papers per sector, which covers only the last few days for busy categories; trade press covers the full window. Momentum and the 12-month timelines count the full history, so the measures are not affected.</li>
-        <li><b>English and US bias.</b> China, Taiwan and Korea are most of the EM index, but local-language filings, patents and press are not yet covered beyond a few English-language Asian outlets.</li>
-        <li><b>Crowding is a proxy,</b> and its current provider (Google News RSS) restricts automated use, so it is a prototype-only stand-in. GDELT is the intended replacement (it timed out when tested). A theme can also be priced in before news volume shows it.</li>
-        <li><b>Hype and PR.</b> Stars, upvotes and vendor blogs can be gamed; preprints are not peer-reviewed. Corroboration across independent types is the main guard.</li>
-        <li><b>No history store yet.</b> The pipeline runs daily, but each run regenerates its themes, so a theme&apos;s name and identity can change between runs. Persistence, true first-seen dates and app-chart rank changes need stored history and stable theme identity (roadmap).</li>
-        <li><b>Ask the radar</b> only knows the current snapshot, can misread or over-summarise like any LLM, and is capped per day to protect the API budget. Its citations are there to be checked.</li>
-        <li><b>Single model provider.</b> All LLM steps use {data.model.classify} via OpenRouter; a provider outage or model change affects screening quality. The model is one configuration value.</li>
-        <li><b>Prompt injection.</b> Collected text is treated as data; the model has no tools or actions and must return a fixed JSON format.</li>
-        <li><b>Licensing.</b> The tool stores links and its own summaries, not full text; source terms need legal review before internal rollout.</li>
+      <H>What&apos;s in place</H>
+      <p>
+        A working daily pipeline over {data.sourceStats.length} sources and six signal types; code-measured research momentum, patents and mainstream crowding for
+        every theme; company links checked against the evidence; cited, falsifiable implications; and a natural-language query layer (Ask the radar), built as a
+        three-hour prototype.
+      </p>
+
+      <H>Current limits and next steps</H>
+      <ol className="list-decimal space-y-2 pl-5">
+        <li><b>Coverage.</b> Sources are English-first, and biomedical research sits mostly in journals rather than on arXiv. <i>Next:</i> local-language EM trade press and
+          filings (DART, TWSE, HKEX, NSE), and OpenAlex or Europe PMC for journal research.</li>
+        <li><b>Analyst-in-the-loop by design.</b> Themes and company links are drafted by the model and grounded in cited evidence, with direct/inferred labels and
+          falsifiers, for an analyst to accept or dismiss. <i>Next:</i> a feedback loop that learns from those verdicts.</li>
+        <li><b>Measurement depends on terminology.</b> Research momentum relies on key phrases; themes without a research footprint are ranked on corroboration and
+          materiality instead. <i>Next:</i> topic-based counting via OpenAlex.</li>
+        <li><b>Crowding source.</b> Google News is a prototype stand-in for measuring mainstream coverage. <i>Next:</i> GDELT, which is multilingual and licensed for
+          commercial use.</li>
+        <li><b>History.</b> Each daily run is a fresh snapshot. <i>Next:</i> store runs with stable theme identity to track persistence, first-seen dates and
+          week-on-week momentum.</li>
+      </ol>
+      <p className="mt-2 text-[12px] text-muted-foreground">
+        <b>Production readiness:</b> collected text is treated strictly as data, and the tool stores links and its own summaries rather than full text. Source
+        licensing would be reviewed before internal rollout.
+      </p>
+
+      <H>Design choices</H>
+      <ul className="list-disc space-y-1.5 pl-5">
+        <li><b>Screening before analysis:</b> routine corporate news, opinion and toy projects are filtered out before anything reaches a theme, so analysts see
+          developments, not noise.</li>
+        <li><b>One fast model plus code-side checks:</b> a full daily run costs a few cents and finishes in minutes, with JSON repair, retries and validation so nothing is
+          silently dropped.</li>
+        <li><b>Daily snapshot:</b> fast and reliable to browse, refreshed automatically every morning.</li>
+        <li><b>Sector-by-configuration:</b> adding a sector is one config entry; collection, scoring and the interface scale with it.</li>
       </ul>
 
-      <H>Trade-offs made</H>
-      <ul className="list-disc space-y-1 pl-5">
-        <li><b>Precision over recall:</b> the screen kept {keptPct}% of items this run ({data.signals.length} of {fetchedAll.toLocaleString()}) to keep the list readable.</li>
-        <li><b>Watchlist-style themes over open discovery:</b> themes come from grouping collected items, not from unsupervised burst detection, which would find more but noisier topics.</li>
-        <li>{sameModel
-          ? <><b>One fast, cheap model for every step:</b> {data.model.classify}. A larger reasoning model was tested for theme synthesis but took over ten minutes per call; the fast model with stricter prompts and code-side checks gave better throughput. A full run costs a few US cents.</>
-          : <><b>Cheap model for screening ({data.model.classify}), stronger model for synthesis ({data.model.synthesise}).</b></>}</li>
-        <li><b>Daily snapshot over a live backend:</b> reliable and fast for reviewers, refreshed each morning, at the cost of intraday freshness and shared analyst notes.</li>
-        <li><b>Per-sector theming:</b> scales linearly but can split cross-sector themes (data-centre power appears under both semis and energy).</li>
-      </ul>
-
-      <H>How it improves over time</H>
-      <ol className="list-decimal space-y-1 pl-5">
-        <li><b>Store history with stable themes:</b> the daily run writes to a database (e.g. Supabase/Postgres) and each run sees the previous themes, reusing their identity when it is the same development. That enables persistence, first-seen dates, week-on-week momentum and &ldquo;new this week&rdquo; alerts.</li>
-        <li><b>Deep-research enrichment:</b> for the top themes, a web research agent (e.g. Perplexity) looks for announcements from smaller suppliers, local-language filings and standards bodies (e.g. JEDEC, Open Compute Project), the earliest mainstream mention and counter-evidence, shown separately from the code-measured numbers.</li>
-        <li><b>Better measurement sources:</b> GDELT (multilingual, licensed) for crowding instead of Google News; OpenAlex or Lens for research and patents beyond arXiv, including author affiliations as direct company links.</li>
-        <li><b>Analyst feedback loop:</b> PMs mark themes useful / noise / already known; verdicts re-weight sources and thresholds and are reported as a hit rate.</li>
-        <li><b>Discovery lane:</b> burst detection (e.g. Kleinberg) on phrases across all new items, kept only when they appear at two or more independent organisations, so the tool finds what it was not told to look for.</li>
-        <li><b>Close the EM gap:</b> exchange filings (DART, TWSE, HKEX, NSE), CNIPA/KIPO patents, and local-language trade press, with translation.</li>
-        <li><b>Portfolio link:</b> join company links to holdings and watchlists, with alerts when a held name gets a new negative or crowding theme.</li>
+      <H>Roadmap</H>
+      <ol className="list-decimal space-y-1.5 pl-5">
+        <li><b>Stable themes and a history store</b> (e.g. Supabase/Postgres), so each run recognises yesterday&apos;s themes and tracks how they develop.</li>
+        <li><b>Local-language EM sources:</b> Korean, Taiwanese, Chinese and Indian trade press, filings and patents, with translation.</li>
+        <li><b>Deep-research enrichment</b> for the top themes (e.g. Perplexity): announcements from smaller suppliers and standards bodies, the earliest mainstream
+          mention, and counter-evidence, shown separately from the measured numbers.</li>
+        <li><b>Analyst feedback loop:</b> PMs mark themes useful, noise or already known; verdicts re-weight sources and thresholds.</li>
+        <li><b>Discovery lane:</b> burst detection on phrases across all new items, so the tool also finds what it was not told to look for.</li>
+        <li><b>Portfolio link:</b> join company links to holdings and watchlists, with alerts when a held name gets a new theme.</li>
       </ol>
 
       <H>Source health (this run)</H>

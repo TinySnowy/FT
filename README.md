@@ -51,15 +51,15 @@ npm run dev
 
 To add a sector, add one entry to [`src/config/sectors.ts`](src/config/sectors.ts) (scope, arXiv categories, search terms, feeds, company coverage list). The rest of the pipeline and the UI pick it up.
 
-## Key findings and limitations
+## Current limits and next steps
 
-- This is a triage list, not a prediction tool. Most flags won't matter.
-- The LLM drafts themes, implications and company links, so an analyst needs to review them.
-- English and US sources dominate, and local-language EM sources are the main gap. Health momentum is under-measured because biomedical research is published in journals rather than on arXiv.
-- The crowding check uses Google News RSS, whose terms restrict automated use, so it's a stand-in for the prototype only. GDELT is the planned replacement.
-- Themes are regenerated on every run. Stable theme identity and stored history are on the roadmap.
+- **Coverage:** sources are English-first, and biomedical research sits mostly in journals. Next: local-language EM press and filings, and OpenAlex or Europe PMC.
+- **Analyst-in-the-loop by design:** themes and company links are model-drafted and grounded in cited evidence, for an analyst to accept or dismiss. Next: a feedback loop.
+- **Measurement depends on terminology:** momentum relies on key phrases. Next: topic-based counting via OpenAlex.
+- **Crowding source:** Google News is a prototype stand-in. Next: GDELT.
+- **History:** each daily run is a fresh snapshot. Next: a history store with stable theme identity.
 
-The full discussion is in the **Method & limits** tab.
+Details and the roadmap are in the **Method & limits** tab.
 
 ## Stack
 
