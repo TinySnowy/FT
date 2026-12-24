@@ -66,7 +66,7 @@ export default function Method({ data }: { data: Dataset }) {
       <table className="w-full text-[12px]">
         <tbody>
           {([
-            ["research", "arXiv preprints (chip architecture, emerging tech, distributed systems, robotics, materials, applied physics, energy systems, quantitative biology)", "Technical results often precede commercial adoption, but our backtest shows big-company announcements can reach mainstream news before papers pile up, so research momentum is used as an acceleration and confirmation signal rather than the earliest one (see Validation)."],
+            ["research", "arXiv preprints (chip architecture, emerging tech, distributed systems, robotics, materials, applied physics, energy systems, quantitative biology)", "Technical results often precede commercial adoption. Also the basis of the research-momentum measure."],
             ["developer", "GitHub repositories created in the window with fast star growth; Hugging Face trending models", "Developer adoption is early and hard to fake at scale (but hype-prone)."],
             ["trade", "Specialist trade press and company technical blogs, including Asian and EM outlets: TheElec (Korea), DIGITIMES (Taiwan), CnEVPost, TechNode and Pandaily (China), Inc42 and MediaNama (India), LatamList, Rest of World, plus Semiconductor Engineering, EE Times, Energy-Storage.news, BioPharma Dive and others", "Insiders report supply-chain, pricing and product changes before general media."],
             ["clinical", "New ClinicalTrials.gov registrations for high-interest modalities", "Trial registrations reveal pipeline strategy years before approvals."],
