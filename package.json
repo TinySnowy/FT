@@ -1,0 +1,36 @@
+{
+  "name": "em-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pipeline": "tsx --env-file=.env.local pipeline/run.ts",
+    "remeasure": "tsx --env-file=.env.local pipeline/run.ts --remeasure"
+  },
+  "dependencies": {
+    "ag-grid-community": "^37.0.0",
+    "ag-grid-react": "^37.0.0",
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}
