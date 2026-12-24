@@ -49,7 +49,7 @@ export default function ThemeDetail({ theme, signals, patentsEnabled }: { theme:
           <p className="text-[11px] text-muted-foreground">
             Research bars are scaled by the share of sampled papers judged on-topic ({theme.timeline.precision.research != null ? `${Math.round(theme.timeline.precision.research * 100)}%` : "not audited"});
             news line by the on-topic share of sampled headlines ({theme.timeline.precision.mainstream != null ? `${Math.round(theme.timeline.precision.mainstream * 100)}%` : "not audited"}).
-            {theme.timeline.firstMajor && <> First major-outlet article: {theme.timeline.firstMajor}.</>}
+            {theme.timeline.firstMajor && <> First major-outlet article in the window: {new Date(theme.timeline.firstMajor + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })}.</>}
           </p>
           <Collapsible className="mt-2 text-[12px]">
             <CollapsibleTrigger className="group flex items-center gap-1 text-muted-foreground hover:text-foreground">

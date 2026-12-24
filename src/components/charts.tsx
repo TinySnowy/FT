@@ -23,18 +23,19 @@ export function TimelineChart({ t, height = 240, compact = false }: { t: Timelin
       style={{ height, width: "100%" }}
       notMerge
       option={{
-        grid: { left: 36, right: 36, top: compact ? 10 : 30, bottom: 24 },
+        grid: { left: 36, right: 36, top: compact ? 10 : 34, bottom: 24 },
         tooltip: { trigger: "axis", ...TOOLTIP },
-        legend: compact ? undefined : { top: 0, right: 0, textStyle: { color: "#8b96a8", fontSize: 10 }, itemWidth: 12, itemHeight: 8 },
+        legend: compact ? undefined : { top: 0, left: 0, textStyle: { color: "#8b96a8", fontSize: 10 }, itemWidth: 14, itemHeight: 8, itemGap: 16 },
         xAxis: { type: "category", data: t.months.map(monthLabel), ...AXIS, splitLine: { show: false } },
         yAxis: [
-          { type: "value", name: compact ? "" : "papers", nameTextStyle: { color: RESEARCH, fontSize: 10 }, ...AXIS, minInterval: 1 },
-          { type: "value", name: compact ? "" : "articles", nameTextStyle: { color: MAINSTREAM, fontSize: 10 }, ...AXIS, splitLine: { show: false }, minInterval: 1 },
+          // Axis numbers are coloured to match their series (left = papers, right = articles) instead of axis titles that collide with the legend.
+          { type: "value", ...AXIS, axisLabel: { color: RESEARCH, fontSize: 10 }, minInterval: 1 },
+          { type: "value", ...AXIS, axisLabel: { color: MAINSTREAM, fontSize: 10 }, splitLine: { show: false }, minInterval: 1 },
         ],
         series: [
-          { name: "Research papers", type: "bar", data: research, itemStyle: { color: RESEARCH, opacity: 0.75, borderRadius: [2, 2, 0, 0] }, barMaxWidth: 14 },
-          { name: "Mainstream articles", type: "line", yAxisIndex: 1, data: mainstream, smooth: true, symbol: "none", lineStyle: { color: MAINSTREAM, width: 2 }, areaStyle: { color: "rgba(240,180,41,0.08)" } },
-          { name: "Major outlets", type: "line", yAxisIndex: 1, data: t.majors, symbol: "circle", symbolSize: 5, lineStyle: { color: MAJOR, width: 1, type: "dashed" }, itemStyle: { color: MAJOR } },
+          { name: "Research papers (left)", type: "bar", data: research, itemStyle: { color: RESEARCH, opacity: 0.75, borderRadius: [2, 2, 0, 0] }, barMaxWidth: 14 },
+          { name: "Mainstream articles (right)", type: "line", yAxisIndex: 1, data: mainstream, smooth: true, symbol: "none", itemStyle: { color: MAINSTREAM }, lineStyle: { color: MAINSTREAM, width: 2 }, areaStyle: { color: "rgba(240,180,41,0.08)" } },
+          { name: "Major outlets (right)", type: "line", yAxisIndex: 1, data: t.majors, symbol: "circle", symbolSize: 5, lineStyle: { color: MAJOR, width: 1, type: "dashed" }, itemStyle: { color: MAJOR } },
         ],
       }}
     />
