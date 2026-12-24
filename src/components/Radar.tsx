@@ -14,9 +14,8 @@ import Overview from "./Overview";
 import SignalsGrid from "./SignalsGrid";
 import ThemeDetail from "./ThemeDetail";
 import { Panel, SectorTag, StatusBadge } from "./bits";
-import Validation from "./Validation";
 
-const TABS = ["Overview", "Themes", "Ask the radar", "Signals", "Companies", "Validation", "Method & limits"] as const;
+const TABS = ["Overview", "Themes", "Ask the radar", "Signals", "Companies", "Method & limits"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function Radar({ data }: { data: Dataset }) {
@@ -51,7 +50,7 @@ export default function Radar({ data }: { data: Dataset }) {
             ))}
           </TabsList>
         </Tabs>
-        {tab !== "Method & limits" && tab !== "Validation" && tab !== "Ask the radar" && (
+        {tab !== "Method & limits" && tab !== "Ask the radar" && (
           <div className="flex flex-wrap gap-1.5 py-2">
             {[{ id: "all", name: "All sectors" }, ...SECTORS].map((s) => (
               <Button key={s.id} size="sm" variant={s.id === sector ? "default" : "outline"} onClick={() => setSector(s.id)}
@@ -111,7 +110,6 @@ export default function Radar({ data }: { data: Dataset }) {
           </div>
         )}
         {tab === "Ask the radar" && <Ask data={data} onTheme={openTheme} />}
-        {tab === "Validation" && <Validation data={data} />}
         {tab === "Method & limits" && <Method data={data} />}
       </main>
     </div>

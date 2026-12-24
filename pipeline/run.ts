@@ -7,7 +7,7 @@ import type { CompanyLink, Dataset, RawItem, Signal, Status, Theme } from "../sr
 import { collectAll, dedupe } from "./collect";
 import { arxivBaseline, crowding, momentum, patents, patentsEnabled, type Crowding, type Momentum, type Patents } from "./evidence";
 import { readFileSync } from "node:fs";
-import { BACKTEST, timeline } from "./timeline";
+import { timeline } from "./timeline";
 import { CLASSIFY_MODEL, SYNTH_MODEL, llmJson } from "./llm";
 
 const WINDOW_DAYS = Number(process.env.WINDOW_DAYS ?? 30);
@@ -332,35 +332,18 @@ async function remeasure() {
   console.log(`Re-measured ${data.themes.length} themes (arXiv growth ${data.arxivGrowth}x, patents ${data.patentsEnabled ? "on" : "off"})`);
 }
 
-// --timeline: add 12-month research-vs-mainstream timelines (audited) to every theme, plus the
-// 24-month backtest topics. Pure counting apart from a cheap LLM relevance audit of sampled titles.
+// --timeline: add 12-month research-vs-mainstream timelines (audited) to every theme.
+// Pure counting apart from a cheap LLM relevance audit of sampled titles.
 async function addTimelines() {
   const file = OUT_FILE;
   const data: Dataset = JSON.parse(readFileSync(file, "utf8"));
   const t0 = Date.now();
-  console.log(`Timelines for ${data.themes.length} themes + ${BACKTEST.length} backtest topics...`);
-  const part = process.env.TIMELINE_PART ?? "all"; // "themes" | "backtest" | "all"
-  if (part === "themes") {
-    try { data.backtest = JSON.parse(readFileSync(join(__dirname, "../data/backtest.json"), "utf8")); } catch {}
-  }
-  await Promise.all([
-    part === "backtest" ? Promise.resolve() : pool(data.themes, 3, async (t, i) => {
-      const cats = [...new Set(t.sectors.flatMap((id) => SECTORS.find((s) => s.id === id)?.researchCats ?? []))];
-      t.timeline = await timeline(t.name, t.keyPhrases, cats, t.newsQuery || t.name);
-      console.log(`  theme ${i + 1}/${data.themes.length} ${t.name.slice(0, 60)}`);
-    }),
-    part === "themes" ? Promise.resolve() : pool(BACKTEST, 1, async (b) => {
-      const tl = await timeline(b.name, b.phrases, b.cats, b.newsQuery, 24);
-      (data.backtest ??= []).push({ name: b.name, phrases: b.phrases, timeline: tl });
-      console.log(`  backtest ${b.name}`);
-    }),
-  ]);
-  data.backtest?.sort((a, b) => BACKTEST.findIndex((x) => x.name === a.name) - BACKTEST.findIndex((x) => x.name === b.name));
-  if (part === "backtest") {
-    writeFileSync(join(__dirname, "../data/backtest.json"), JSON.stringify(data.backtest, null, 1));
-    console.log(`Backtest done in ${Math.round((Date.now() - t0) / 1000)}s → data/backtest.json`);
-    return;
-  }
+  console.log(`Timelines for ${data.themes.length} themes...`);
+  await pool(data.themes, 3, async (t, i) => {
+    const cats = [...new Set(t.sectors.flatMap((id) => SECTORS.find((s) => s.id === id)?.researchCats ?? []))];
+    t.timeline = await timeline(t.name, t.keyPhrases, cats, t.newsQuery || t.name);
+    console.log(`  theme ${i + 1}/${data.themes.length} ${t.name.slice(0, 60)}`);
+  });
   writeFileSync(file, JSON.stringify(data, null, 1));
   console.log(`Done in ${Math.round((Date.now() - t0) / 1000)}s → ${file}`);
 }

@@ -33,16 +33,14 @@ jobs:
             echo "EPO_KEY=${{ secrets.EPO_KEY }}"
             echo "EPO_SECRET=${{ secrets.EPO_SECRET }}"
           } > .env.local
-      - name: Backtest timelines
-        run: TIMELINE_PART=backtest npm run timeline
       - name: Pipeline
         run: npm run pipeline
       - name: Theme timelines
-        run: TIMELINE_PART=themes npm run timeline
+        run: npm run timeline
       - name: Commit snapshot
         run: |
           git config user.name "TinySnowy"
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
-          git add data/signals.json data/backtest.json
+          git add data/signals.json
           git diff --cached --quiet || git commit -m "Daily radar snapshot $(date -u +%F)"
           git push

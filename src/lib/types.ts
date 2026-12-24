@@ -88,5 +88,4 @@ export type Dataset = {
   sourceStats: { source: string; sourceType: SourceType; fetched: number; kept: number; error?: string }[];
   signals: Signal[];
   themes: Theme[];
-  backtest?: { name: string; phrases: string[]; timeline: Timeline }[];
 };

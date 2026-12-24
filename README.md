@@ -26,14 +26,14 @@ A tool that helps an emerging-markets equity team spot important innovations acr
 5. **Score and label:**
    - **score:** momentum 30, corroboration 25, materiality 20, novelty 15, breadth 10. When momentum can't be measured, its weight is spread across the other components. The total is multiplied by a crowding factor.
    - **status:** New, Accelerating, Emerging, Broadening, Crowding, Fading or Watch
-6. **Timelines:** 12 months of monthly research and mainstream counts per theme. An LLM audits sampled titles, so counts are precision-adjusted and the samples are shown. A 24-month backtest covers five known developments.
+6. **Timelines:** 12 months of monthly research and mainstream counts per theme. An LLM audits sampled titles, so counts are precision-adjusted and the samples are shown.
 
 ## Dashboard
 
 - **Overview:** run summary, early-and-strong themes, notable standalone signals, evidence vs mainstream attention, company exposure.
 - **Themes:** detail per theme with its research-vs-mainstream chart, measured evidence, score breakdown, companies and sources.
 - **Ask the radar:** plain-English questions answered only from the current snapshot, with citations. One capped API call per question.
-- **Signals, Companies, Validation** (backtest) and **Method & limits.**
+- **Signals, Companies** and **Method & limits.**
 
 ## Daily refresh
 
@@ -44,9 +44,8 @@ A tool that helps an emerging-markets equity team spot important innovations acr
 ```bash
 npm install
 # .env.local: OPENROUTER_API_KEY=...  GH_PAT=...  EPO_KEY=...  EPO_SECRET=...
-TIMELINE_PART=backtest npm run timeline   # ~4 min
 npm run pipeline                           # ~7 min, writes data/signals.json
-TIMELINE_PART=themes npm run timeline     # ~10-20 min (arXiv allows 1 request / 3 s)
+npm run timeline                           # ~10-20 min (arXiv allows 1 request / 3 s)
 npm run dev
 ```
 
@@ -54,7 +53,6 @@ To add a sector, add one entry to [`src/config/sectors.ts`](src/config/sectors.t
 
 ## Key findings and limitations
 
-- **Backtest:** research did *not* reliably lead mainstream coverage. For company-driven technologies, the announcement reached major outlets first. So arXiv momentum is used as an acceleration and confirmation signal, while early detection relies on trade press and developer activity.
 - This is a triage list, not a prediction tool. Most flags won't matter.
 - The LLM drafts themes, implications and company links, so an analyst needs to review them.
 - English and US sources dominate, and local-language EM sources are the main gap. Health momentum is under-measured because biomedical research is published in journals rather than on arXiv.

@@ -104,7 +104,7 @@ export default function Method({ data }: { data: Dataset }) {
         The weighted <b>signal score</b> is then multiplied by a visible <b>crowding multiplier</b> from mainstream coverage over 90 days:
         0 major-outlet articles → 1.0, 1–2 → 0.85, 3–5 → 0.6, 6–10 → 0.4, more → 0.3 (also capped at 0.85 above 40 total articles and 0.6 above 80).
         The penalty is deliberately strong because the brief is to get ahead of mainstream coverage; crowded themes stay visible, labelled, and sortable, just lower.
-        If the coverage check itself fails, a neutral 0.75 is used. Weights are starting assumptions to be tuned by backtest.
+        If the coverage check itself fails, a neutral 0.75 is used. Weights are starting assumptions, to be tuned with analyst feedback.
       </p>
 
       <H>Status labels</H>
@@ -176,7 +176,6 @@ export default function Method({ data }: { data: Dataset }) {
         <li><b>Deep-research enrichment:</b> for the top themes, a web research agent (e.g. Perplexity) looks for announcements from smaller suppliers, local-language filings and standards bodies (e.g. JEDEC, Open Compute Project), the earliest mainstream mention and counter-evidence, shown separately from the code-measured numbers.</li>
         <li><b>Better measurement sources:</b> GDELT (multilingual, licensed) for crowding instead of Google News; OpenAlex or Lens for research and patents beyond arXiv, including author affiliations as direct company links.</li>
         <li><b>Analyst feedback loop:</b> PMs mark themes useful / noise / already known; verdicts re-weight sources and thresholds and are reported as a hit rate.</li>
-        <li><b>Backtest:</b> replay about 20 themes that later went mainstream and 20 that faded, using only data dated before each cut-off; report lead time over first mainstream mention, top-20 precision and false-positive rate.</li>
         <li><b>Discovery lane:</b> burst detection (e.g. Kleinberg) on phrases across all new items, kept only when they appear at two or more independent organisations, so the tool finds what it was not told to look for.</li>
         <li><b>Close the EM gap:</b> exchange filings (DART, TWSE, HKEX, NSE), CNIPA/KIPO patents, and local-language trade press, with translation.</li>
         <li><b>Portfolio link:</b> join company links to holdings and watchlists, with alerts when a held name gets a new negative or crowding theme.</li>

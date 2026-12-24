@@ -142,11 +142,3 @@ export async function timeline(topic: string, phrases: string[], cats: string[],
   };
 }
 
-// Known developments used to sanity-check the method (did research lead mainstream?).
-export const BACKTEST = [
-  { name: "High-bandwidth flash (HBF)", phrases: ["high bandwidth flash"], cats: [], newsQuery: '"high bandwidth flash"' },
-  { name: "Humanoid robots", phrases: ["humanoid robot"], cats: ["cs.RO"], newsQuery: '"humanoid robot"' },
-  { name: "Sodium-ion batteries", phrases: ["sodium-ion battery", "sodium ion battery"], cats: [], newsQuery: '"sodium-ion battery"' },
-  { name: "Co-packaged optics", phrases: ["co-packaged optics"], cats: [], newsQuery: '"co-packaged optics"' },
-  { name: "Glass-core substrates", phrases: ["glass core substrate", "glass interposer"], cats: [], newsQuery: '"glass core substrate"' },
-];
