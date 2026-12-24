@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import type { Dataset, Theme } from "@/lib/types";
 import { Card as UICard, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EvidenceMix, MiniTimeline } from "./charts";
+import EvidenceTable from "./EvidenceTable";
 import { SECTORS } from "@/config/sectors";
 import { SectorTag, StatusBadge } from "./bits";
 
-const EvidenceMap = dynamic(() => import("./charts").then((m) => m.EvidenceMap), { ssr: false });
 const CompanyExposureChart = dynamic(() => import("./charts").then((m) => m.CompanyExposureChart), { ssr: false });
 
 function Card({ title, sub, children, className = "" }: { title: string; sub?: string; children: React.ReactNode; className?: string }) {
@@ -95,12 +95,12 @@ export default function Overview({ data, themes, onTheme, onSector }: { data: Da
         </div>
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card title="Evidence vs mainstream attention" sub="each bubble is a theme · bigger = more independent source types · click to open">
-          <EvidenceMap themes={themes} onSelect={onTheme} />
-          <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
-            Read it like this: themes in the <b className="text-foreground">top-left</b> have lots of supporting evidence but little or no coverage from major outlets yet, which is
-            where the radar is meant to be early. Top-right themes are real but already crowded. Bottom-left are early but thinly evidenced: watch them.
+      <div className="grid gap-5">
+        <Card title="Evidence vs mainstream attention" sub="click a row to open the theme">
+          <EvidenceTable themes={themes} signals={data.signals} onTheme={onTheme} />
+          <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
+            The radar is meant to be early, so the themes that matter most are near the top of the first group: plenty of independent evidence and no major-outlet
+            coverage yet. Bar length is the number of supporting signals; colours show which source types they come from (more colours = better corroboration).
           </p>
         </Card>
         <Card title="Which companies are exposed, and which way" sub="number of themes linking each company · green positive, red negative, gold mixed">

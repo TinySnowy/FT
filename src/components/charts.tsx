@@ -173,7 +173,7 @@ export function CompanyExposureChart({ themes, countryOf, onCompany }: { themes:
   );
 }
 
-const TYPE_COLORS: Record<string, string> = { research: "#38bdf8", developer: "#a78bfa", trade: "#f59e0b", clinical: "#fb7185", community: "#fb923c", consumer: "#34d399" };
+export const TYPE_COLORS: Record<string, string> = { research: "#38bdf8", developer: "#a78bfa", trade: "#f59e0b", clinical: "#fb7185", community: "#fb923c", consumer: "#34d399" };
 
 // Evidence mix bar for a theme: which source types its signals come from.
 export function EvidenceMix({ counts, width = 120 }: { counts: Record<string, number>; width?: number }) {
