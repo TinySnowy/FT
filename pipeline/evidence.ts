@@ -39,10 +39,12 @@ export function arxivBaseline(): Promise<number> {
 }
 
 // Daily paper rate over the last 90 days vs the 365 days before that.
-export async function momentum(phrases: string[]): Promise<Momentum | null> {
+// cats: arXiv categories the theme's sector publishes in, so generic phrases don't count unrelated fields.
+export async function momentum(phrases: string[], cats: string[] = []): Promise<Momentum | null> {
   const ps = phrases.filter(Boolean).slice(0, 3);
   if (!ps.length) return null;
-  const terms = ps.map((p) => `abs:"${p}"`).join(" OR ");
+  const phraseQ = ps.map((p) => `abs:"${p}"`).join(" OR ");
+  const terms = cats.length ? `(${phraseQ}) AND (${cats.map((c) => `cat:${c}`).join(" OR ")})` : phraseQ;
   const now = new Date();
   const d90 = new Date(now.getTime() - 90 * DAY);
   const d455 = new Date(now.getTime() - 455 * DAY);
@@ -148,16 +150,23 @@ export const patentsEnabled = () => Boolean(process.env.EPO_KEY && process.env.E
 
 export async function patents(phrases: string[]): Promise<Patents | null> {
   if (!patentsEnabled() || !phrases.length) return null;
-  const terms = phrases.slice(0, 2).map((p) => `ta="${p}"`).join(" or ");
+  const terms = phrases.slice(0, 2).map((p) => `ta="${p.replace(/-/g, " ")}"`).join(" or ");
   const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
   const now = new Date(), y1 = new Date(now.getTime() - 365 * DAY), y2 = new Date(now.getTime() - 730 * DAY);
   try {
     const recent = await epoSearch(`(${terms}) and pd within "${ymd(y1)} ${ymd(now)}"`, true);
     const prior = await epoSearch(`(${terms}) and pd within "${ymd(y2)} ${ymd(y1)}"`, false);
     const names = [...JSON.stringify(recent.body ?? {}).matchAll(/"applicant-name":\{"name":"([^"]+)"/g)].map((m) => m[1].replace(/\s*\[[A-Z]{2}\]$/, "").trim());
-    const counts = new Map<string, number>();
-    names.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1));
-    const applicants = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n]) => n);
+    // OPS lists each applicant in original script and in English, with case/suffix variants: keep one Latin form.
+    const key = (n: string) => n.toUpperCase().replace(/[.,]/g, "").replace(/\b(INC|CORP|CORPORATION|CO|LTD|LIMITED|LLC|GMBH|AG|SA|PLC)\b/g, "").replace(/\s+/g, " ").trim();
+    const counts = new Map<string, { name: string; n: number }>();
+    for (const n of names.filter((x) => /^[\x20-\x7E]+$/.test(x))) {
+      const k = key(n);
+      const c = counts.get(k) ?? { name: n, n: 0 };
+      c.n++;
+      counts.set(k, c);
+    }
+    const applicants = [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 5).map((c) => c.name);
     return { recent12m: recent.total, prior12m: prior.total, applicants };
   } catch (e) {
     console.warn(`  patents failed: ${(e as Error).message}`);

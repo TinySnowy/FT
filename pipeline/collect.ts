@@ -33,14 +33,14 @@ async function run(source: string, sourceType: SourceType, fn: () => Promise<Raw
 function arxiv(cats: string[], sector: string, since: Date) {
   return run(`arXiv ${cats.join(", ")}`, "research", async () => {
     const q = cats.map((c) => `cat:${c}`).join("+OR+");
-    const body = await get(`https://export.arxiv.org/api/query?search_query=${q}&sortBy=submittedDate&sortOrder=descending&max_results=40`, true);
+    const body = await get(`https://export.arxiv.org/api/query?search_query=${q}&sortBy=submittedDate&sortOrder=descending&max_results=200`, true);
     return arr(xml.parse(body).feed?.entry)
       .map((e: any) => ({
         id: `arxiv:${String(e.id).split("/abs/")[1]}`,
         sourceType: "research" as const,
         source: `arXiv ${arr(e.category).map((c: any) => c["@term"])[0] ?? ""}`,
         title: clean(e.title),
-        summary: clean(e.summary).slice(0, 600),
+        summary: clean(e.summary).slice(0, 2000), // full abstract
         url: String(e.id),
         date: String(e.published).slice(0, 10),
         sectorHint: [sector],
@@ -101,7 +101,7 @@ function rss(name: string, url: string, sector: string, since: Date) {
           sourceType: type,
           source: name,
           title: clean(e.title),
-          summary: clean(e.description ?? e.summary ?? e.content ?? e["content:encoded"]).slice(0, 500),
+          summary: clean(e.description ?? e.summary ?? e.content ?? e["content:encoded"]).slice(0, 1200),
           url: link,
           date: isNaN(+date) ? new Date().toISOString().slice(0, 10) : date.toISOString().slice(0, 10),
           sectorHint: [sector],
@@ -127,7 +127,7 @@ function clinicalTrials(query: string, sector: string, since: Date) {
         sourceType: "clinical" as const,
         source: "ClinicalTrials.gov",
         title: clean(p.identificationModule.briefTitle),
-        summary: `${clean(p.descriptionModule?.briefSummary).slice(0, 400)} Sponsor: ${p.sponsorCollaboratorsModule?.leadSponsor?.name ?? "n/a"}. Phase: ${arr(p.designModule?.phases).join("/") || "n/a"}.`,
+        summary: `${clean(p.descriptionModule?.briefSummary).slice(0, 1200)} Sponsor: ${p.sponsorCollaboratorsModule?.leadSponsor?.name ?? "n/a"}. Phase: ${arr(p.designModule?.phases).join("/") || "n/a"}.`,
         url: `https://clinicaltrials.gov/study/${id}`,
         date: p.statusModule?.studyFirstPostDateStruct?.date ?? from,
         sectorHint: [sector],
@@ -180,17 +180,18 @@ function appStore(country: string, sector: string) {
 }
 
 // Run every configured source with light concurrency (GitHub search is ~10 req/min unauthenticated).
-export async function collectAll(windowDays: number): Promise<Collected[]> {
+export async function collectAll(windowDays: number, only?: string[]): Promise<Collected[]> {
+  const sectors = SECTORS.filter((s) => !only || only.includes(s.id));
   const since = new Date(Date.now() - windowDays * DAY);
   const jobs: (() => Promise<Collected>)[] = [];
   // GitHub search runs sequentially in one job to stay under its rate limit.
   jobs.push(async () => {
     const all: Collected[] = [];
-    for (const s of SECTORS) for (const t of s.github) all.push(await github(t, s.id, since));
+    for (const s of sectors) for (const t of s.github) all.push(await github(t, s.id, since));
     githubResults.push(...all.slice(1));
-    return all[0];
+    return all[0] ?? { source: "GitHub", sourceType: "developer", items: [] };
   });
-  for (const s of SECTORS) {
+  for (const s of sectors) {
     if (s.arxiv.length) jobs.push(() => arxiv(s.arxiv, s.id, since));
     s.hn.forEach((t) => jobs.push(() => hackerNews(t, s.id, since)));
     s.rss.forEach((f) => jobs.push(() => rss(f.name, f.url, s.id, since)));

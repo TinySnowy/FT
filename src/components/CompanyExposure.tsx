@@ -6,7 +6,7 @@ import type { ColDef } from "ag-grid-community";
 import { SECTORS } from "@/config/sectors";
 import type { Theme } from "@/lib/types";
 import { gridTheme } from "./SignalsGrid";
-import { ImpactBadge, LinkBadge, SectorTag } from "./ui";
+import { ImpactBadge, LinkBadge, SectorTag } from "./bits";
 
 type Row = { name: string; ticker: string; country: string; sector: string; links: { theme: Theme; impact: "positive" | "negative" | "mixed"; rationale: string; link: "direct" | "inferred" }[]; net: number };
 
@@ -28,8 +28,8 @@ export default function CompanyExposure({ themes, onTheme }: { themes: Theme[]; 
 
   const cols = useMemo<ColDef<Row>[]>(() => [
     { headerName: "Company", field: "name", pinned: "left", width: 200, cellClass: "font-medium" },
-    { headerName: "Ticker", field: "ticker", width: 110, cellClass: "text-muted" },
-    { headerName: "Country", field: "country", width: 100, cellClass: "text-muted" },
+    { headerName: "Ticker", field: "ticker", width: 110, cellClass: "text-muted-foreground" },
+    { headerName: "Country", field: "country", width: 100, cellClass: "text-muted-foreground" },
     { headerName: "Sector", field: "sector", width: 190, cellRenderer: ({ value }: { value: string }) => <SectorTag id={value} /> },
     { headerName: "Themes", colId: "n", width: 84, type: "rightAligned", valueGetter: ({ data }) => data?.links.length, sort: "desc" },
     {
@@ -44,7 +44,7 @@ export default function CompanyExposure({ themes, onTheme }: { themes: Theme[]; 
           {data.links.map((l) => (
             <div key={l.theme.id} className="flex items-start gap-2" title={l.rationale}>
               <ImpactBadge impact={l.impact} /><LinkBadge link={l.link} />
-              <button onClick={() => onTheme(l.theme.id)} className="text-left hover:text-accent">{l.theme.name}</button>
+              <button onClick={() => onTheme(l.theme.id)} className="text-left hover:text-gold">{l.theme.name}</button>
             </div>
           ))}
         </div>

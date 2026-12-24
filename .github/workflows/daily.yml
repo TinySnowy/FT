@@ -1,0 +1,48 @@
+# Daily Signal Radar run: collect → screen → theme → measure → timelines, then commit the new
+# snapshot so Vercel redeploys. Also runnable on demand from the Actions tab ("Run workflow").
+name: Daily radar run
+
+on:
+  schedule:
+    - cron: "17 22 * * *" # 06:17 SGT, after the Asian close and US/arXiv daily updates
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Write env file
+        run: |
+          {
+            echo "OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}"
+            echo "GH_PAT=${{ secrets.GH_PAT }}"
+            echo "EPO_KEY=${{ secrets.EPO_KEY }}"
+            echo "EPO_SECRET=${{ secrets.EPO_SECRET }}"
+          } > .env.local
+      - name: Backtest timelines
+        run: TIMELINE_PART=backtest npm run timeline
+      - name: Pipeline
+        run: npm run pipeline
+      - name: Theme timelines
+        run: TIMELINE_PART=themes npm run timeline
+      - name: Commit snapshot
+        run: |
+          git config user.name "TinySnowy"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add data/signals.json data/backtest.json
+          git diff --cached --quiet || git commit -m "Daily radar snapshot $(date -u +%F)"
+          git push

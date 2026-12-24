@@ -7,7 +7,8 @@ export type Sector = {
   id: string;
   name: string;
   scope: string; // tells the classifier what belongs here
-  arxiv: string[]; // arXiv categories
+  arxiv: string[]; // arXiv categories collected as signals
+  researchCats: string[]; // broader arXiv categories used when counting research momentum
   github: string[]; // GitHub search terms for fast-rising repos
   hn: string[]; // Hacker News search terms
   rss: { name: string; url: string }[]; // trade publications and technical blogs
@@ -23,6 +24,7 @@ export const SECTORS: Sector[] = [
     name: "Semiconductors & AI Compute",
     scope: "Chip design, foundry and packaging, memory (HBM, DRAM, NAND), AI accelerators, interconnect and photonics, data-centre hardware, model efficiency that changes compute demand.",
     arxiv: ["cs.AR", "cs.ET", "cs.DC"],
+    researchCats: ["cs.AR", "cs.ET", "cs.DC", "cs.LG", "cs.PF", "cs.OS", "eess.SP", "physics.app-ph", "cond-mat.mtrl-sci"],
     github: ["llm inference", "gpu kernel"],
     huggingFace: true,
     hn: ["chip", "HBM", "inference"],
@@ -55,6 +57,7 @@ export const SECTORS: Sector[] = [
     name: "Energy Transition",
     scope: "Batteries and battery materials, solar and wind, grid and storage, EVs and charging, hydrogen, nuclear (incl. SMRs), power demand from data centres.",
     arxiv: ["physics.app-ph", "eess.SY", "cond-mat.mtrl-sci"],
+    researchCats: ["physics.app-ph", "eess.SY", "cond-mat.mtrl-sci", "physics.chem-ph", "cond-mat.str-el", "physics.ins-det", "math.OC"],
     github: ["battery", "energy grid"],
     hn: ["battery", "solar", "nuclear reactor"],
     rss: [
@@ -85,6 +88,7 @@ export const SECTORS: Sector[] = [
     name: "Biotech & Healthcare",
     scope: "Drug modalities (GLP-1, gene editing, cell therapy, ADCs), diagnostics, medtech devices, AI in drug discovery, CDMO and biosimilars.",
     arxiv: ["q-bio.BM", "q-bio.QM"],
+    researchCats: ["q-bio.BM", "q-bio.QM", "q-bio.GN", "q-bio.MN", "q-bio.TO", "physics.med-ph", "cs.LG", "stat.AP"],
     github: ["protein", "bioinformatics"],
     hn: ["drug", "gene therapy", "biotech"],
     rss: [
@@ -112,6 +116,7 @@ export const SECTORS: Sector[] = [
     name: "Robotics & Automation",
     scope: "Industrial and humanoid robots, robot foundation models, motion components (actuators, reducers, sensors), factory automation, autonomous vehicles and drones.",
     arxiv: ["cs.RO"],
+    researchCats: ["cs.RO", "cs.CV", "cs.LG", "cs.AI", "eess.SY"],
     github: ["robotics", "robot learning"],
     hn: ["robot", "humanoid", "autonomous"],
     rss: [
@@ -135,6 +140,7 @@ export const SECTORS: Sector[] = [
     name: "Consumer, Internet & Fintech",
     scope: "New consumer behaviours and products, retail and e-commerce models, food and beverage trends, beauty, digital platforms, AI consumer apps, payments and fintech, especially in emerging markets.",
     arxiv: [],
+    researchCats: ["cs.HC", "cs.CY", "cs.IR", "cs.CL", "cs.AI", "cs.SI", "econ.GN", "q-fin.GN"],
     github: ["ai agent app"],
     hn: ["consumer app", "e-commerce"],
     rss: [

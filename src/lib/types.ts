@@ -30,11 +30,25 @@ export type CompanyLink = {
   link: "direct" | "inferred"; // direct = company named in the evidence text or as a patent applicant
 };
 
-export type Status = "New" | "Accelerating" | "Broadening" | "Crowding" | "Fading" | "Watch";
+export type Sample = { title: string; url: string; relevant: boolean | null };
+export type Timeline = {
+  months: string[];
+  research: number[];
+  mainstream: number[];
+  majors: number[];
+  precision: { research: number | null; mainstream: number | null };
+  samples: { research: Sample[]; mainstream: Sample[] };
+  firstMajor: string | null;
+  leadMonths: number | null;
+};
+
+export type Status = "New" | "Accelerating" | "Broadening" | "Emerging" | "Crowding" | "Fading" | "Watch";
 
 export type Theme = {
   id: string;
   name: string;
+  type: "technology" | "policy" | "market";
+  singleSource: boolean;
   sectors: string[];
   summary: string;
   sectorImplication: string;
@@ -55,8 +69,9 @@ export type Theme = {
     provider: string; hits: number; majorOutlets: number; firstMajor: string | null;
     sample: { title: string; source: string; url: string; date: string }[];
   };
+  timeline?: Timeline;
   scores: {
-    momentum: number; corroboration: number; materiality: number; novelty: number; breadth: number; // 0-1 each
+    momentum: number | null; corroboration: number; materiality: number; novelty: number; breadth: number; // 0-1 each
     base: number; // weighted 0-100 before crowding
     crowdingMultiplier: number; // 0.25-1
     overall: number; // base × multiplier
@@ -68,8 +83,10 @@ export type Dataset = {
   windowDays: number;
   model: { classify: string; synthesise: string };
   patentsEnabled: boolean;
-  arxivGrowth: number; // arXiv-wide rate ratio used to normalise momentum
+  arxivGrowth: number;
+  quality?: { classifyBatches: number; batchSplits: number; unclassifiable: number }; // arXiv-wide rate ratio used to normalise momentum
   sourceStats: { source: string; sourceType: SourceType; fetched: number; kept: number; error?: string }[];
   signals: Signal[];
   themes: Theme[];
+  backtest?: { name: string; phrases: string[]; timeline: Timeline }[];
 };
