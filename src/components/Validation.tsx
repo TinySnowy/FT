@@ -15,10 +15,20 @@ export default function Validation({ data }: { data: Dataset }) {
       <div className="max-w-4xl">
         <h2 className="text-base font-semibold">Validation: does research lead the mainstream?</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-          The radar assumes research and specialist activity rise before mainstream coverage. These are five known developments over 24 months:
-          monthly arXiv papers (blue bars, adjusted by the share of sampled titles an LLM judged on-topic) against monthly mainstream articles (amber) and major-outlet
-          articles (red). &ldquo;Lead&rdquo; is the gap between research reaching half its peak and the first major-outlet article. Five hand-picked topics illustrate the
-          method; they do not prove it. The roadmap backtest replays dozens of themes, including ones that faded.
+          Five known developments over 24 months: monthly arXiv papers (blue bars, scaled by the share of sampled titles an LLM judged on-topic) against monthly
+          mainstream articles (amber) and major-outlet articles (red). &ldquo;Lead&rdquo; is the gap between research reaching half its peak and the first major-outlet
+          article in the window.
+        </p>
+        <div className="mt-3 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-[13px] leading-relaxed">
+          <b className="text-gold">What it shows, honestly:</b> research did <i>not</i> reliably lead the mainstream. For company-driven technologies such as
+          high-bandwidth flash, the corporate announcement reached major outlets first and research papers piled up afterwards. So arXiv momentum works best as an
+          <b> acceleration and confirmation signal</b>, not the earliest one. That is why the radar leans on specialist trade press and developer activity for early
+          detection, penalises crowded themes, and puts company and standards announcements (deep-research enrichment) first on the roadmap.
+        </div>
+        <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
+          Caveats: five hand-picked topics illustrate rather than prove anything; a lead is left-censored when coverage already exists in the first month of the
+          window (e.g. humanoid robots); and broad news queries can match many off-topic headlines, which the on-topic share corrects for, sometimes down to zero.
+          The roadmap backtest replays dozens of themes, including ones that faded, using only data available before each date.
         </p>
       </div>
       {!bt.length && <p className="text-muted-foreground">Backtest not computed in this run.</p>}
